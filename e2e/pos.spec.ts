@@ -48,6 +48,11 @@ test("menu comes from the menu sheets: categories, prices and 27 drinks", async 
   await expect(tile(page, "Clear Matcha").locator(".p")).toHaveText("฿95");
   await expect(tile(page, "Matcha Biscoff").locator(".p")).toHaveText("฿135");
   await expect(tile(page, "Honey Lemon").locator(".p")).toHaveText("฿40");
+  await page.locator('.cat[data-c="Matcha"]').click();
+  await expect(page.locator(".item")).toHaveCount(11);
+  await expect(tile(page, "Mistletoe Kiss")).toBeVisible();
+  await page.locator('.cat[data-c="Special"]').click();
+  await expect(page.locator(".item b")).toHaveText(["Mistletoe Kiss", "Osmanthus Matcha", "Matcha Coconut Foam", "Blue Matcha Cloud"]);
   await page.locator('.cat[data-c="Christ Matcha"]').click();
   await expect(page.locator(".item b")).toHaveText(["Matcha Oreo", "Matcha Nutella", "Matcha Biscoff"]);
   await page.locator('.cat[data-c="Lemon"]').click();

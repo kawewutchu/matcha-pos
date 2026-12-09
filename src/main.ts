@@ -1,4 +1,4 @@
-import { CATS, DEFAULT_SWEET, MENU, PAYS, POWDERS, SWEET, powderAdd, type MenuItem, type Option, type PowderOption } from "./menu";
+import { CATS, DEFAULT_SWEET, MENU, inCat, PAYS, POWDERS, SWEET, powderAdd, type MenuItem, type Option, type PowderOption } from "./menu";
 import { businessDay, csvItems, csvOrders, currentWait, dayLabel, label, lineTotal, orderTotal, sortQueue, summarize, type Line, type Order, type Session, type Status } from "./model";
 import { Store, type KV } from "./store";
 import { Sync, waitForNumber, type Backend } from "./sync";
@@ -107,7 +107,7 @@ function renderCats() {
   $$(".cat").forEach(b => (b.onclick = () => { cat = b.dataset.c!; renderCats(); renderMenu(); }));
 }
 function renderMenu() {
-  const list = MENU.filter(m => cat === "All" || m.cat === cat);
+  const list = MENU.filter(m => inCat(m, cat));
   $("#menu").innerHTML = list.map(m => `<button class="item" data-id="${m.id}">${bi(m.en, m.th)}<span class="p num">${baht(m.price)}</span></button>`).join("");
   $$(".item").forEach(b => (b.onclick = () => openItem(MENU[+b.dataset.id!])));
 }

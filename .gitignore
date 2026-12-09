@@ -5,3 +5,5 @@ dist-artifact
 .env.local
 test-results
 playwright-report
+*.tar.gz
+dev-preview.png

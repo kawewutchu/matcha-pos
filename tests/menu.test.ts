@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATS, MENU, POWDERS, powderAdd } from "../src/menu";
+import { CATS, MENU, POWDERS, inCat, powderAdd } from "../src/menu";
 
 const item = (en: string) => MENU.find(m => m.en === en)!;
 const powder = (en: string) => POWDERS.find(p => p.en === en)!;
@@ -59,5 +59,13 @@ describe("matcha powders from the powder sheets", () => {
   it("never charges a powder on a drink without matcha", () => {
     for (const en of ["Thai Tea", "Cold Brew", "Honey Lemon", "Cocoa"])
       for (const p of POWDERS) expect(powderAdd(item(en), p), en).toBe(0);
+  });
+
+  it("lists the Special drinks under the Matcha tab too", () => {
+    const matcha = MENU.filter(m => inCat(m, "Matcha")).map(m => m.en);
+    for (const m of MENU.filter(m => m.cat === "Special")) expect(matcha).toContain(m.en);
+    expect(matcha).toHaveLength(11);
+    expect(MENU.filter(m => inCat(m, "Special")).every(m => m.cat === "Special")).toBe(true);
+    expect(MENU.filter(m => inCat(m, "All"))).toHaveLength(27);
   });
 });

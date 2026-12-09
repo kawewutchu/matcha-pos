@@ -52,6 +52,10 @@ export const CATS: { en: string; th: string }[] = [
   { en: "Tea / Cocoa / Milk", th: "ชา/โกโก้/นม" },
 ];
 
+/** Tabs that also list another category's drinks (the Matcha tab shows the Special drinks too). */
+const ALSO: Record<string, string[]> = { Matcha: ["Special"] };
+export const inCat = (m: MenuItem, cat: string) => cat === "All" || m.cat === cat || (ALSO[cat] ?? []).includes(m.cat);
+
 export const SWEET: Option[] = [
   { en: "No sugar 0%", th: "ไม่หวาน", p: 0 }, { en: "Less sweet 25%", th: "หวานน้อย", p: 0 },
   { en: "Half sweet 50%", th: "หวานครึ่ง", p: 0 }, { en: "Regular 100%", th: "หวานปกติ", p: 0 },
