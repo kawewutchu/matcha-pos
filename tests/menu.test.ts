@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import { CATS, MENU, POWDERS, powderAdd } from "../src/menu";
+
+const item = (en: string) => MENU.find(m => m.en === en)!;
+const powder = (en: string) => POWDERS.find(p => p.en === en)!;
+
+describe("menu from the café menu sheets", () => {
+  it("has every drink once, with a price, in a known category", () => {
+    expect(MENU).toHaveLength(27);
+    expect(new Set(MENU.map(m => m.en)).size).toBe(MENU.length);
+    const cats = new Set(CATS.map(c => c.en));
+    for (const m of MENU) { expect(m.price).toBeGreaterThan(0); expect(cats.has(m.cat)).toBe(true); }
+    expect(MENU.map(m => m.id)).toEqual(MENU.map((_, i) => i));
+  });
+
+  it("matches the printed prices", () => {
+    const prices: Record<string, number> = {
+      "Clear Matcha": 95, "Matcha Latte": 90, "Matcha Coconut": 90, "Cold Whisk": 110, "Matcha Strawberry": 110,
+      "Matcha Orange": 90, "Matcha Peach Yuzu Sparkling": 95,
+      "Strawberry Milk": 60, "Thai Tea": 60, "Green Tea Latte": 60, "Cocoa": 70,
+      "Mistletoe Kiss": 110, "Osmanthus Matcha": 120, "Matcha Coconut Foam": 110, "Blue Matcha Cloud": 115,
+      "Matcha Oreo": 135, "Matcha Nutella": 135, "Matcha Biscoff": 135,
+      "Cold Brew": 60, "Cold Brew Latte": 70, "Cold Brew Orange": 70, "Cold Brew Coconut": 70,
+      "Honey Lemon": 40, "Honey Lemon Soda": 45, "Cold Brew Honey Lemon": 70, "Matcha Honey Lemon": 90, "Honey Lemon Tea": 60,
+    };
+    for (const [en, price] of Object.entries(prices)) expect(item(en).price, en).toBe(price);
+    expect(Object.keys(prices)).toHaveLength(MENU.length);
+  });
+
+  it("offers a powder choice on exactly the 15 drinks made with matcha", () => {
+    const matcha = [
+      "Clear Matcha", "Matcha Latte", "Matcha Coconut", "Cold Whisk", "Matcha Strawberry", "Matcha Orange", "Matcha Peach Yuzu Sparkling",
+      "Mistletoe Kiss", "Osmanthus Matcha", "Matcha Coconut Foam", "Blue Matcha Cloud",
+      "Matcha Oreo", "Matcha Nutella", "Matcha Biscoff", "Matcha Honey Lemon",
+    ];
+    expect(MENU.filter(m => m.powder).map(m => m.en).sort()).toEqual([...matcha].sort());
+    expect(item("Cold Whisk").powder).toBe("coldwhisk");
+  });
+});
+
+describe("matcha powders from the powder sheets", () => {
+  it("Uji is the café grade and costs nothing extra on any drink", () => {
+    expect(POWDERS[0].en).toBe("Uji");
+    for (const m of MENU) expect(powderAdd(m, POWDERS[0])).toBe(0);
+  });
+
+  it("premium powders add by drink type: Clear / Latte / Coldwhisk", () => {
+    expect(powderAdd(item("Clear Matcha"), powder("Yame Kazane"))).toBe(30);
+    expect(powderAdd(item("Matcha Latte"), powder("Yame Kazane"))).toBe(40);
+    expect(powderAdd(item("Cold Whisk"), powder("Yame Kazane"))).toBe(50);
+    expect(powderAdd(item("Clear Matcha"), powder("Kamimachi Koke"))).toBe(30);
+    expect(powderAdd(item("Matcha Latte"), powder("Kamimachi Koke"))).toBe(40);
+    expect(powderAdd(item("Cold Whisk"), powder("Kamimachi Koke"))).toBe(50);
+    expect(powderAdd(item("Clear Matcha"), powder("Nishio Chowa"))).toBe(25);
+    expect(powderAdd(item("Matcha Latte"), powder("Nishio Chowa"))).toBe(35);
+    expect(powderAdd(item("Cold Whisk"), powder("Nishio Chowa"))).toBe(45);
+  });
+
+  it("never charges a powder on a drink without matcha", () => {
+    for (const en of ["Thai Tea", "Cold Brew", "Honey Lemon", "Cocoa"])
+      for (const p of POWDERS) expect(powderAdd(item(en), p), en).toBe(0);
+  });
+});

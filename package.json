@@ -1,0 +1,24 @@
+{
+  "name": "matcha-pos",
+  "private": true,
+  "version": "2.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "build:artifact": "vite build --mode artifact && node scripts/build-artifact.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.75.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "jsdom": "27.0.1",
+    "typescript": "5.9.3",
+    "vite": "7.1.12",
+    "vitest": "3.2.4"
+  }
+}

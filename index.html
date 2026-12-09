@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#4f7a2c">
+  <title>Matcha Booth POS</title>
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">Matcha Booth POS<small><span id="event"></span> · <span id="day"></span> · <span id="device"></span></small></div>
+    <span id="net" class="net" role="status"></span>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-view="order" aria-selected="true">รับออเดอร์</button>
+      <button class="tab" role="tab" data-view="queue" aria-selected="false">ดูออเดอร์<span id="qbadge" class="badge num" hidden></span></button>
+      <button class="tab" role="tab" data-view="summary" aria-selected="false">สรุป / Export</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="banner" class="banner" hidden></div>
+
+    <section id="v-order">
+      <div class="order-wrap">
+        <div style="min-width:0">
+          <div class="cats" id="cats"></div>
+          <div class="grid" id="menu"></div>
+        </div>
+        <aside class="cart">
+          <h2><span>ตะกร้า</span><button class="x" id="closeCart" type="button">ปิด</button></h2>
+          <div class="lines" id="lines"></div>
+          <label class="field">ชื่อลูกค้า / หมายเหตุ (ไม่บังคับ)<input id="custName" type="text" autocomplete="off" placeholder="เช่น คุณมิ้น"></label>
+          <div><div class="lbl">ชำระเงิน</div><div class="seg" id="paySeg"></div></div>
+          <div class="total"><span>รวม</span><span class="num" id="cartTotal">฿0</span></div>
+          <div class="row">
+            <button class="btn" id="clearCart">ล้าง</button>
+            <button class="btn primary" id="placeOrder">ยืนยันออเดอร์</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="v-queue" hidden>
+      <div class="filter seg" id="qFilter">
+        <button data-f="pending" aria-pressed="true">กำลังทำ</button>
+        <button data-f="done" aria-pressed="false">เสร็จแล้ว</button>
+        <button data-f="cancelled" aria-pressed="false">ยกเลิก</button>
+        <button data-f="all" aria-pressed="false">ทั้งหมด</button>
+      </div>
+      <div class="olist" id="olist"></div>
+    </section>
+
+    <section id="v-summary" hidden>
+      <div class="field" id="pastBox" hidden><label for="pastSel">ดูข้อมูลรอบอื่น (อ่านอย่างเดียว)</label><select id="pastSel"></select></div>
+      <div class="banner" id="pastBanner" hidden></div>
+      <div class="stats" id="stats"></div>
+      <h2 class="sec">ยอดขายรายเมนู</h2>
+      <div class="tablewrap"><table id="byItem"></table></div>
+      <h2 class="sec">ผงมัทฉะพิเศษ</h2>
+      <div class="tablewrap"><table id="byUp"></table></div>
+      <h2 class="sec">Export</h2>
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn primary" id="dlItems">ดาวน์โหลด CSV (รายแก้ว)</button>
+        <button class="btn primary" id="dlOrders">ดาวน์โหลด CSV (รายออเดอร์)</button>
+        <button class="btn" id="copyCsv">คัดลอก CSV</button>
+      </div>
+      <p class="ometa" style="margin:0 0 6px">ถ้าปุ่มดาวน์โหลดไม่ทำงาน ให้กด "คัดลอก CSV" แล้ววางใน Excel / Google Sheets / LINE ได้เลย ออเดอร์ที่ยกเลิกไม่นับในยอดขายและ CSV รายแก้ว (อยู่ใน CSV รายออเดอร์ สถานะ cancelled)</p>
+      <textarea id="csvBox" readonly></textarea>
+      <h2 class="sec">เริ่มรอบใหม่ (ทุกเครื่อง)</h2>
+      <p class="ometa" style="margin:0 0 8px">ปิดรอบนี้แล้วเริ่มคิว #1 ใหม่ — ทุกเครื่องจะเปลี่ยนตาม ออเดอร์เดิมยังอยู่ในฐานข้อมูล</p>
+      <div class="row"><button class="btn danger" id="newSession">เริ่มรอบใหม่…</button></div>
+      <h2 class="sec">เครื่องนี้</h2>
+      <div class="row"><button class="btn" id="renameDevice">เปลี่ยนชื่อเครื่อง…</button></div>
+    </section>
+  </main>
+
+  <div id="cartScrim" class="scrim" hidden></div>
+  <button id="cartBar" class="cartbar" type="button" hidden>
+    <span><b id="cbCount" class="num">0</b> รายการ</span>
+    <span class="cbgo">ดูตะกร้า</span>
+    <b id="cbTotal" class="num">฿0</b>
+  </button>
+  <div id="overlay" class="overlay" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
