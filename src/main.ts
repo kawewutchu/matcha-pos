@@ -323,13 +323,13 @@ async function download(name: string, text: string) {
   if (import.meta.env.VITE_BACKEND === "artifact") {
     const dl = await claudeRt?.use("downloads").catch(() => null);
     if (!dl) { toast("ดาวน์โหลดไม่ได้ในหน้านี้ ใช้ปุ่มคัดลอกแทน"); return; }
-    try { await dl.save({ filename: name, data: "﻿" + text }); toast("บันทึกไฟล์แล้ว"); }
+    try { await dl.save({ filename: name, data: "\ufeff" + text }); toast("บันทึกไฟล์แล้ว"); }
     catch (e: any) { if (e?.code !== "declined") toast("ดาวน์โหลดไม่ได้ ใช้ปุ่มคัดลอกแทน"); }
     return;
   }
   try {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" }));
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + text], { type: "text/csv;charset=utf-8" }));
     a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     toast("กำลังดาวน์โหลด " + esc(name));
