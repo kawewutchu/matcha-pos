@@ -70,7 +70,7 @@ test("matcha powders: Uji is free, premium powders add by drink type, non-matcha
   };
   expect(await powderButtons("Matcha Latte")).toEqual(["Uji", "Yame Kazane +40", "Kamimachi Koke +40", "Nishio Chowa +35"]);
   await page.locator("#cancel").click();
-  expect(await powderButtons("Clear Matcha")).toEqual(["Uji", "Yame Kazane +30", "Kamimachi Koke +30", "Nishio Chowa +25"]);
+  expect(await powderButtons("Matcha Orange")).toEqual(["Uji", "Yame Kazane +30", "Kamimachi Koke +30", "Nishio Chowa +25"]);
   await page.locator("#cancel").click();
   expect(await powderButtons("Cold Whisk")).toEqual(["Uji", "Yame Kazane +50", "Kamimachi Koke +50", "Nishio Chowa +45"]);
   await page.locator("#cancel").click();
@@ -268,4 +268,13 @@ test("powder tins are sold by quantity only: no sweetness, not counted as cups",
   await page.getByRole("tab", { name: /สรุป/ }).click();
   await expect(page.locator("#stats")).toContainText("฿780");
   await expect(page.locator("#stats .stat").filter({ hasText: "จำนวนแก้ว" }).locator(".v")).toHaveText("0");
+});
+
+test("Clear Matcha does not offer Uji", async ({ browser }) => {
+  const page = await device(browser, "Front", true);
+  await tile(page, "Clear Matcha").click();
+  await expect(page.locator("#upSeg button b")).toHaveText(["Yame Kazane", "Kamimachi Koke", "Nishio Chowa +25"]);
+  await expect(page.locator("#add")).toContainText("฿95");
+  await page.getByRole("button", { name: /Nishio Chowa/ }).click();
+  await expect(page.locator("#add")).toContainText("฿120");
 });

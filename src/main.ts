@@ -1,4 +1,4 @@
-import { CATS, DEFAULT_SWEET, MENU, inCat, isRetail, PAYS, POWDERS, SWEET, powderAdd, type MenuItem, type Option, type PowderOption } from "./menu";
+import { CATS, DEFAULT_SWEET, MENU, inCat, isRetail, PAYS, SWEET, powderAdd, powderChoices, type MenuItem, type Option, type PowderOption } from "./menu";
 import { businessDay, csvItems, csvOrders, currentWait, dayLabel, label, lineTotal, orderTotal, sortQueue, summarize, type Line, type Order, type Session, type Status } from "./model";
 import { Store, type KV } from "./store";
 import { Sync, waitForNumber, type Backend } from "./sync";
@@ -115,14 +115,14 @@ function renderMenu() {
 const optBtns = (opts: Option[], sel: number) =>
   opts.map((o, i) => `<button data-i="${i}" aria-pressed="${i === sel}">${bi(o.en + (o.p ? ` +${o.p}` : ""), o.th)}</button>`).join("");
 const powderBtns = (m: MenuItem, sel: number) =>
-  POWDERS.map((p, i) => { const add = powderAdd(m, p); return `<button data-i="${i}" aria-pressed="${i === sel}">${bi(p.en + (add ? ` +${add}` : ""), p.th)}</button>`; }).join("");
+  powderChoices(m).map((p, i) => { const add = powderAdd(m, p); return `<button data-i="${i}" aria-pressed="${i === sel}">${bi(p.en + (add ? ` +${add}` : ""), p.th)}</button>`; }).join("");
 const powderNote = (p: PowderOption) => `${esc(p.note)}<span class="th">${esc(p.noteTh)}</span>`;
 
 function openItem(m: MenuItem) {
   let sw = DEFAULT_SWEET, up = 0, q = 1;
   const draw = () => {
     const retail = isRetail(m);                            // powder sold by the tin: just a quantity
-    const pw = m.powder ? POWDERS[up] : null;             // only matcha drinks get a powder choice
+    const pw = m.powder ? powderChoices(m)[up] : null;             // only matcha drinks get a powder choice
     const add = pw ? powderAdd(m, pw) : 0;
     const unit = m.price + add;
     const el = sheet(`<div><h3>${esc(m.en)}</h3><div class="sub">${esc(m.th)} · ${baht(m.price)}${m.note ? " · " + esc(m.note) : ""}</div></div>

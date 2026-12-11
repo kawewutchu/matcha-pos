@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATS, MENU, POWDERS, RETAIL_CAT, inCat, isRetail, powderAdd } from "../src/menu";
+import { CATS, MENU, POWDERS, RETAIL_CAT, inCat, isRetail, powderAdd, powderChoices } from "../src/menu";
 
 const item = (en: string) => MENU.find(m => m.en === en)!;
 const powder = (en: string) => POWDERS.find(p => p.en === en)!;
@@ -46,13 +46,13 @@ describe("matcha powders from the powder sheets", () => {
   });
 
   it("premium powders add by drink type: Clear / Latte / Coldwhisk", () => {
-    expect(powderAdd(item("Clear Matcha"), powder("Yame Kazane"))).toBe(30);
+    expect(powderAdd(item("Matcha Orange"), powder("Yame Kazane"))).toBe(30);
     expect(powderAdd(item("Matcha Latte"), powder("Yame Kazane"))).toBe(40);
     expect(powderAdd(item("Cold Whisk"), powder("Yame Kazane"))).toBe(50);
-    expect(powderAdd(item("Clear Matcha"), powder("Kamimachi Koke"))).toBe(30);
+    expect(powderAdd(item("Matcha Orange"), powder("Kamimachi Koke"))).toBe(30);
     expect(powderAdd(item("Matcha Latte"), powder("Kamimachi Koke"))).toBe(40);
     expect(powderAdd(item("Cold Whisk"), powder("Kamimachi Koke"))).toBe(50);
-    expect(powderAdd(item("Clear Matcha"), powder("Nishio Chowa"))).toBe(25);
+    expect(powderAdd(item("Matcha Orange"), powder("Nishio Chowa"))).toBe(25);
     expect(powderAdd(item("Matcha Latte"), powder("Nishio Chowa"))).toBe(35);
     expect(powderAdd(item("Cold Whisk"), powder("Nishio Chowa"))).toBe(45);
   });
@@ -76,5 +76,17 @@ describe("matcha powders from the powder sheets", () => {
       ["Yame Kazane 20g", 390, RETAIL_CAT], ["Kamimachi Koke 20g", 390, RETAIL_CAT],
     ]);
     for (const m of tins) for (const p of POWDERS) expect(powderAdd(m, p)).toBe(0);
+  });
+
+  it("Clear Matcha has no café-grade Uji; Yame and Kamimachi come with its price", () => {
+    const clear = item("Clear Matcha");
+    expect(powderChoices(clear).map(p => p.en)).toEqual(["Yame Kazane", "Kamimachi Koke", "Nishio Chowa"]);
+    expect(powderAdd(clear, powder("Yame Kazane"))).toBe(0);
+    expect(powderAdd(clear, powder("Kamimachi Koke"))).toBe(0);
+    expect(powderAdd(clear, powder("Nishio Chowa"))).toBe(25);
+    // every other matcha drink still offers Uji (free) first
+    expect(powderChoices(item("Matcha Latte"))[0].en).toBe("Uji");
+    expect(powderChoices(item("Matcha Orange"))[0].en).toBe("Uji");
+    expect(powderChoices(item("Cocoa"))).toEqual([]);
   });
 });

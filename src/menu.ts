@@ -84,9 +84,19 @@ export const POWDERS: PowderOption[] = [
     add: { clear: 25, latte: 35, coldwhisk: 45 } },
 ];
 
-/** Extra charge for a powder on a drink; 0 for drinks that are not made with matcha. */
 export const isRetail = (m: { cat: string }) => m.cat === RETAIL_CAT;
-export const powderAdd = (m: MenuItem, p: PowderOption) => (m.powder ? p.add[m.powder] : 0);
+
+// Clear Matcha is made with Kamimachi / Yame (see its sheet): no café-grade Uji, and those two come with the base price.
+const NO_UJI = new Set(["Clear Matcha"]);
+const INCLUDED: Record<string, string[]> = { "Clear Matcha": ["Yame Kazane", "Kamimachi Koke"] };
+
+/** The powders offered on a drink (none for drinks without matcha). */
+export const powderChoices = (m: MenuItem): PowderOption[] =>
+  m.powder ? POWDERS.filter(p => !(p.en === "Uji" && NO_UJI.has(m.en))) : [];
+
+/** Extra charge for a powder on a drink; 0 for drinks that are not made with matcha. */
+export const powderAdd = (m: MenuItem, p: PowderOption) =>
+  m.powder && !INCLUDED[m.en]?.includes(p.en) ? p.add[m.powder] : 0;
 
 export const PAYS: Option[] = [{ en: "Cash", th: "เงินสด", p: 0 }, { en: "Transfer / QR", th: "โอน/QR", p: 0 }];
 
