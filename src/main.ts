@@ -1,4 +1,4 @@
-import { CATS, DEFAULT_SWEET, MENU, inCat, PAYS, POWDERS, SWEET, powderAdd, type MenuItem, type Option, type PowderOption } from "./menu";
+import { CATS, DEFAULT_SWEET, MENU, inCat, isRetail, PAYS, POWDERS, SWEET, powderAdd, type MenuItem, type Option, type PowderOption } from "./menu";
 import { businessDay, csvItems, csvOrders, currentWait, dayLabel, label, lineTotal, orderTotal, sortQueue, summarize, type Line, type Order, type Session, type Status } from "./model";
 import { Store, type KV } from "./store";
 import { Sync, waitForNumber, type Backend } from "./sync";
@@ -121,11 +121,12 @@ const powderNote = (p: PowderOption) => `${esc(p.note)}<span class="th">${esc(p.
 function openItem(m: MenuItem) {
   let sw = DEFAULT_SWEET, up = 0, q = 1;
   const draw = () => {
+    const retail = isRetail(m);                            // powder sold by the tin: just a quantity
     const pw = m.powder ? POWDERS[up] : null;             // only matcha drinks get a powder choice
     const add = pw ? powderAdd(m, pw) : 0;
     const unit = m.price + add;
     const el = sheet(`<div><h3>${esc(m.en)}</h3><div class="sub">${esc(m.th)} · ${baht(m.price)}${m.note ? " · " + esc(m.note) : ""}</div></div>
-      <div><div class="lbl">Sweetness · ความหวาน</div><div class="seg" id="swSeg">${optBtns(SWEET, sw)}</div></div>
+      ${retail ? "" : `<div><div class="lbl">Sweetness · ความหวาน</div><div class="seg" id="swSeg">${optBtns(SWEET, sw)}</div></div>`}
       ${pw ? `<div><div class="lbl">Matcha powder · ผงมัทฉะ</div><div class="seg" id="upSeg">${powderBtns(m, up)}</div><div class="sub" id="upNote">${powderNote(pw)}</div></div>` : ""}
       <div><div class="lbl">จำนวน</div><div class="qty" style="gap:12px"><button id="qm" aria-label="ลด">−</button><b class="num" style="font-size:20px;min-width:24px;text-align:center">${q}</b><button id="qp" aria-label="เพิ่ม">+</button></div></div>
       <div class="row"><button class="btn" id="cancel">ยกเลิก</button><button class="btn primary" id="add">ใส่ตะกร้า · <span class="num">${baht(unit * q)}</span></button></div>`);
@@ -135,10 +136,10 @@ function openItem(m: MenuItem) {
     el.querySelector<HTMLElement>("#qp")!.onclick = () => { q++; draw(); };
     el.querySelector<HTMLElement>("#cancel")!.onclick = closeSheet;
     el.querySelector<HTMLElement>("#add")!.onclick = () => {
-      const key = `${m.id}|${sw}|${pw ? up : "-"}`;
+      const key = `${m.id}|${retail ? "-" : sw}|${pw ? up : "-"}`;
       const ex = cart.find(l => l.key === key);
       if (ex) ex.qty += q;
-      else cart.push({ key, en: m.en, th: m.th, cat: m.cat, base: m.price, sweetEn: SWEET[sw].en, sweetTh: SWEET[sw].th,
+      else cart.push({ key, en: m.en, th: m.th, cat: m.cat, base: m.price, sweetEn: retail ? "" : SWEET[sw].en, sweetTh: retail ? "" : SWEET[sw].th,
         upEn: pw?.en ?? "", upTh: pw?.th ?? "", upP: add, qty: q });
       closeSheet(); renderCart(); toast("เพิ่ม " + esc(m.en));
     };

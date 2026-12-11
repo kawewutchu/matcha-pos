@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { CATS, MENU, POWDERS, inCat, powderAdd } from "../src/menu";
+import { CATS, MENU, POWDERS, RETAIL_CAT, inCat, isRetail, powderAdd } from "../src/menu";
 
 const item = (en: string) => MENU.find(m => m.en === en)!;
 const powder = (en: string) => POWDERS.find(p => p.en === en)!;
 
 describe("menu from the café menu sheets", () => {
   it("has every drink once, with a price, in a known category", () => {
-    expect(MENU).toHaveLength(27);
+    expect(MENU).toHaveLength(29);
     expect(new Set(MENU.map(m => m.en)).size).toBe(MENU.length);
     const cats = new Set(CATS.map(c => c.en));
     for (const m of MENU) { expect(m.price).toBeGreaterThan(0); expect(cats.has(m.cat)).toBe(true); }
@@ -22,6 +22,7 @@ describe("menu from the café menu sheets", () => {
       "Matcha Oreo": 135, "Matcha Nutella": 135, "Matcha Biscoff": 135,
       "Cold Brew": 60, "Cold Brew Latte": 70, "Cold Brew Orange": 70, "Cold Brew Coconut": 70,
       "Honey Lemon": 40, "Honey Lemon Soda": 45, "Cold Brew Honey Lemon": 70, "Matcha Honey Lemon": 90, "Honey Lemon Tea": 60,
+      "Yame Kazane 20g": 390, "Kamimachi Koke 20g": 390,
     };
     for (const [en, price] of Object.entries(prices)) expect(item(en).price, en).toBe(price);
     expect(Object.keys(prices)).toHaveLength(MENU.length);
@@ -66,6 +67,14 @@ describe("matcha powders from the powder sheets", () => {
     for (const m of MENU.filter(m => m.cat === "Special")) expect(matcha).toContain(m.en);
     expect(matcha).toHaveLength(11);
     expect(MENU.filter(m => inCat(m, "Special")).every(m => m.cat === "Special")).toBe(true);
-    expect(MENU.filter(m => inCat(m, "All"))).toHaveLength(27);
+    expect(MENU.filter(m => inCat(m, "All"))).toHaveLength(29);
+  });
+
+  it("sells Yame Kazane and Kamimachi Koke 20 g tins at 390, with no powder choice", () => {
+    const tins = MENU.filter(isRetail);
+    expect(tins.map(m => [m.en, m.price, m.cat])).toEqual([
+      ["Yame Kazane 20g", 390, RETAIL_CAT], ["Kamimachi Koke 20g", 390, RETAIL_CAT],
+    ]);
+    for (const m of tins) for (const p of POWDERS) expect(powderAdd(m, p)).toBe(0);
   });
 });

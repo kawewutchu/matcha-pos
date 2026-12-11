@@ -1,3 +1,4 @@
+import { RETAIL_CAT } from "./menu";
 export type Status = "pending" | "done" | "cancelled";
 
 export interface Line {
@@ -41,7 +42,7 @@ export const isStaleSession = (s: Session, now: Date) => businessDay(s.createdAt
 
 export const lineTotal = (l: Line) => (l.base + l.upP) * l.qty;
 export const orderTotal = (ls: Line[]) => ls.reduce((a, l) => a + lineTotal(l), 0);
-export const cups = (o: Order) => o.items.reduce((a, i) => a + i.qty, 0);
+export const cups = (o: Order) => o.items.reduce((a, i) => a + (i.cat === RETAIL_CAT ? 0 : i.qty), 0);
 export const label = (o: Pick<Order, "no" | "tempNo">) => (o.no != null ? `#${o.no}` : `T-${o.tempNo}`);
 
 export function waitMinutes(fromIso: string, toIso: string): number {

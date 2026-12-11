@@ -42,9 +42,9 @@ test("English name shows first, Thai below", async ({ browser }) => {
   expect(box!.y).toBeLessThan(thBox!.y);
 });
 
-test("menu comes from the menu sheets: categories, prices and 27 drinks", async ({ browser }) => {
+test("menu comes from the menu sheets: categories, prices and 29 items", async ({ browser }) => {
   const page = await device(browser, "Front", true);
-  await expect(page.locator(".item")).toHaveCount(27);
+  await expect(page.locator(".item")).toHaveCount(29);
   await expect(tile(page, "Clear Matcha").locator(".p")).toHaveText("฿95");
   await expect(tile(page, "Matcha Biscoff").locator(".p")).toHaveText("฿135");
   await expect(tile(page, "Honey Lemon").locator(".p")).toHaveText("฿40");
@@ -251,4 +251,21 @@ test("a new selling day starts a fresh queue on every device without anyone pres
   await a.locator("#pastSel").selectOption({ index: 0 });
   await expect(a.locator("#pastBanner")).toBeHidden();
   await expect(a.locator("#stats .stat", { hasText: "ยอดขายรวม" })).toContainText("฿60");
+});
+
+test("powder tins are sold by quantity only: no sweetness, not counted as cups", async ({ browser }) => {
+  const page = await device(browser, "Front", true);
+  await page.locator('.cat[data-c="Matcha Powder"]').click();
+  await expect(page.locator(".item b")).toHaveText(["Yame Kazane 20g", "Kamimachi Koke 20g"]);
+  await tile(page, "Yame Kazane 20g").click();
+  await expect(page.locator("#swSeg")).toHaveCount(0);
+  await expect(page.locator("#upSeg")).toHaveCount(0);
+  await page.locator("#qp").click();
+  await page.locator("#add").click();
+  await expect(page.locator("#cartTotal")).toHaveText("฿780");
+  await page.locator("#placeOrder").click();
+  await expect(page.locator("#toast big")).toBeVisible();
+  await page.getByRole("tab", { name: /สรุป/ }).click();
+  await expect(page.locator("#stats")).toContainText("฿780");
+  await expect(page.locator("#stats .stat").filter({ hasText: "จำนวนแก้ว" }).locator(".v")).toHaveText("0");
 });
