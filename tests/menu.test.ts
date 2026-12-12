@@ -78,12 +78,10 @@ describe("matcha powders from the powder sheets", () => {
     for (const m of tins) for (const p of POWDERS) expect(powderAdd(m, p)).toBe(0);
   });
 
-  it("Clear Matcha has no café-grade Uji; Yame and Kamimachi come with its price", () => {
+  it("Clear Matcha offers only Yame and Kamimachi, both at its ฿95 price", () => {
     const clear = item("Clear Matcha");
-    expect(powderChoices(clear).map(p => p.en)).toEqual(["Yame Kazane", "Kamimachi Koke", "Nishio Chowa"]);
-    expect(powderAdd(clear, powder("Yame Kazane"))).toBe(0);
-    expect(powderAdd(clear, powder("Kamimachi Koke"))).toBe(0);
-    expect(powderAdd(clear, powder("Nishio Chowa"))).toBe(25);
+    expect(powderChoices(clear).map(p => p.en)).toEqual(["Yame Kazane", "Kamimachi Koke"]);
+    for (const p of powderChoices(clear)) expect(powderAdd(clear, p)).toBe(0);
     // every other matcha drink still offers Uji (free) first
     expect(powderChoices(item("Matcha Latte"))[0].en).toBe("Uji");
     expect(powderChoices(item("Matcha Orange"))[0].en).toBe("Uji");

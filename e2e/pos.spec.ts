@@ -270,11 +270,11 @@ test("powder tins are sold by quantity only: no sweetness, not counted as cups",
   await expect(page.locator("#stats .stat").filter({ hasText: "จำนวนแก้ว" }).locator(".v")).toHaveText("0");
 });
 
-test("Clear Matcha does not offer Uji", async ({ browser }) => {
+test("Clear Matcha offers only Yame and Kamimachi, both ฿95", async ({ browser }) => {
   const page = await device(browser, "Front", true);
   await tile(page, "Clear Matcha").click();
-  await expect(page.locator("#upSeg button b")).toHaveText(["Yame Kazane", "Kamimachi Koke", "Nishio Chowa +25"]);
+  await expect(page.locator("#upSeg button b")).toHaveText(["Yame Kazane", "Kamimachi Koke"]);
   await expect(page.locator("#add")).toContainText("฿95");
-  await page.getByRole("button", { name: /Nishio Chowa/ }).click();
-  await expect(page.locator("#add")).toContainText("฿120");
+  await page.locator("#upSeg button").nth(1).click();
+  await expect(page.locator("#add")).toContainText("฿95");
 });
