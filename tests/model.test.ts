@@ -95,4 +95,12 @@ describe("CSV", () => {
   it("orders CSV lists items bilingually", () => {
     expect(csvOrders(os, "E").split("\n")[1]).toContain("1x Matcha Latte / มัทฉะลาเต้ (Regular 100%, Uji)");
   });
+  it("records the milk when there is one", () => {
+    const withMilk = [order({ items: [line({ milkEn: "Oat", milkTh: "นมโอ๊ต" })] })];
+    const [head, row] = csvItems(withMilk, "E").split("\n");
+    expect(head.split(",").pop()).toBe("milk");
+    expect(row.split(",").pop()).toBe('"Oat"');
+    expect(csvOrders(withMilk, "E").split("\n")[1]).toContain("(Regular 100%, Oat, Uji)");
+    expect(csvItems(os, "E").split("\n")[1].split(",").pop()).toBe('""');   // older orders: empty
+  });
 });

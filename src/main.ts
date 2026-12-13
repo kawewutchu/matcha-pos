@@ -1,4 +1,4 @@
-import { CATS, DEFAULT_SWEET, MENU, inCat, isRetail, PAYS, SWEET, powderAdd, powderChoices, type MenuItem, type Option, type PowderOption } from "./menu";
+import { CATS, DEFAULT_SWEET, MENU, MILKS, hasMilk, inCat, isRetail, PAYS, SWEET, powderAdd, powderChoices, type MenuItem, type Option, type PowderOption } from "./menu";
 import { businessDay, csvItems, csvOrders, currentWait, dayLabel, label, lineTotal, orderTotal, sortQueue, summarize, type Line, type Order, type Session, type Status } from "./model";
 import { Store, type KV } from "./store";
 import { Sync, waitForNumber, type Backend } from "./sync";
@@ -119,28 +119,32 @@ const powderBtns = (m: MenuItem, sel: number) =>
 const powderNote = (p: PowderOption) => `${esc(p.note)}<span class="th">${esc(p.noteTh)}</span>`;
 
 function openItem(m: MenuItem) {
-  let sw = DEFAULT_SWEET, up = 0, q = 1;
+  let sw = DEFAULT_SWEET, up = 0, mk = 0, q = 1;
   const draw = () => {
+    const milk = hasMilk(m) ? MILKS[mk] : null;
     const retail = isRetail(m);                            // powder sold by the tin: just a quantity
     const pw = m.powder ? powderChoices(m)[up] : null;             // only matcha drinks get a powder choice
     const add = pw ? powderAdd(m, pw) : 0;
     const unit = m.price + add;
     const el = sheet(`<div><h3>${esc(m.en)}</h3><div class="sub">${esc(m.th)} · ${baht(m.price)}${m.note ? " · " + esc(m.note) : ""}</div></div>
       ${retail ? "" : `<div><div class="lbl">Sweetness · ความหวาน</div><div class="seg" id="swSeg">${optBtns(SWEET, sw)}</div></div>`}
+      ${milk ? `<div><div class="lbl">Milk · นม</div><div class="seg" id="mkSeg">${optBtns(MILKS, mk)}</div></div>` : ""}
       ${pw ? `<div><div class="lbl">Matcha powder · ผงมัทฉะ</div><div class="seg" id="upSeg">${powderBtns(m, up)}</div><div class="sub" id="upNote">${powderNote(pw)}</div></div>` : ""}
       <div><div class="lbl">จำนวน</div><div class="qty" style="gap:12px"><button id="qm" aria-label="ลด">−</button><b class="num" style="font-size:20px;min-width:24px;text-align:center">${q}</b><button id="qp" aria-label="เพิ่ม">+</button></div></div>
       <div class="row"><button class="btn" id="cancel">ยกเลิก</button><button class="btn primary" id="add">ใส่ตะกร้า · <span class="num">${baht(unit * q)}</span></button></div>`);
     $$("#swSeg button", el).forEach(b => (b.onclick = () => { sw = +b.dataset.i!; draw(); }));
+    $$("#mkSeg button", el).forEach(b => (b.onclick = () => { mk = +b.dataset.i!; draw(); }));
     $$("#upSeg button", el).forEach(b => (b.onclick = () => { up = +b.dataset.i!; draw(); }));
     el.querySelector<HTMLElement>("#qm")!.onclick = () => { if (q > 1) { q--; draw(); } };
     el.querySelector<HTMLElement>("#qp")!.onclick = () => { q++; draw(); };
     el.querySelector<HTMLElement>("#cancel")!.onclick = closeSheet;
     el.querySelector<HTMLElement>("#add")!.onclick = () => {
-      const key = `${m.id}|${retail ? "-" : sw}|${pw ? up : "-"}`;
+      const key = `${m.id}|${retail ? "-" : sw}|${pw ? up : "-"}|${milk ? mk : "-"}`;
       const ex = cart.find(l => l.key === key);
       if (ex) ex.qty += q;
       else cart.push({ key, en: m.en, th: m.th, cat: m.cat, base: m.price, sweetEn: retail ? "" : SWEET[sw].en, sweetTh: retail ? "" : SWEET[sw].th,
-        upEn: pw?.en ?? "", upTh: pw?.th ?? "", upP: add, qty: q });
+        upEn: pw?.en ?? "", upTh: pw?.th ?? "", upP: add, qty: q,
+        ...(milk ? { milkEn: milk.en, milkTh: milk.th } : {}) });
       closeSheet(); renderCart(); toast("เพิ่ม " + esc(m.en));
     };
   };
@@ -149,8 +153,8 @@ function openItem(m: MenuItem) {
 
 /* ---------- cart ---------- */
 const optsLine = (l: Line) => {
-  const en = [l.sweetEn, l.upEn ? l.upEn + (l.upP ? " +" + l.upP : "") : ""].filter(Boolean).join(" · ");
-  const th = [l.sweetTh, l.upTh].filter(Boolean).join(" · ");
+  const en = [l.sweetEn, l.milkEn, l.upEn ? l.upEn + (l.upP ? " +" + l.upP : "") : ""].filter(Boolean).join(" · ");
+  const th = [l.sweetTh, l.milkTh, l.upTh].filter(Boolean).join(" · ");
   return `${esc(en)}<span class="th">${esc(th)}</span>`;
 };
 

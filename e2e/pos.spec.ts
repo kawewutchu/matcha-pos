@@ -278,3 +278,23 @@ test("Clear Matcha offers only Yame and Kamimachi, both ฿95", async ({ browser
   await page.locator("#upSeg button").nth(1).click();
   await expect(page.locator("#add")).toContainText("฿95");
 });
+
+test("milk: Ray by default, Oat on request, shown on the order, not on drinks without milk", async ({ browser }) => {
+  const page = await device(browser, "Front", true);
+  await tile(page, "Matcha Latte").click();
+  await expect(page.locator("#mkSeg button b")).toHaveText(["Ray", "Oat"]);
+  await expect(page.locator("#mkSeg button[aria-pressed=true] b")).toHaveText("Ray");
+  await page.locator("#mkSeg button").nth(1).click();
+  await expect(page.locator("#add")).toContainText("฿90");   // Oat costs nothing extra
+  await page.locator("#add").click();
+  await tile(page, "Matcha Orange").click();
+  await expect(page.locator("#mkSeg")).toHaveCount(0);
+  await page.locator("#cancel").click();
+  await expect(page.locator("#lines .opts")).toContainText("Oat");
+  await page.locator("#placeOrder").click();
+  await expect(page.locator("#toast big")).toBeVisible();
+  await page.getByRole("tab", { name: /ดูออเดอร์/ }).click();
+  await expect(page.locator(".ocard .opts").first()).toContainText("Regular 100% · Oat");
+  await page.getByRole("tab", { name: /สรุป/ }).click();
+  await expect(page.locator("#csvBox")).toHaveValue(/"Oat"$/m);
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATS, MENU, POWDERS, RETAIL_CAT, inCat, isRetail, powderAdd, powderChoices } from "../src/menu";
+import { CATS, MENU, MILKS, POWDERS, RETAIL_CAT, hasMilk, inCat, isRetail, powderAdd, powderChoices } from "../src/menu";
 
 const item = (en: string) => MENU.find(m => m.en === en)!;
 const powder = (en: string) => POWDERS.find(p => p.en === en)!;
@@ -86,5 +86,13 @@ describe("matcha powders from the powder sheets", () => {
     expect(powderChoices(item("Matcha Latte"))[0].en).toBe("Uji");
     expect(powderChoices(item("Matcha Orange"))[0].en).toBe("Uji");
     expect(powderChoices(item("Cocoa"))).toEqual([]);
+  });
+
+  it("offers Ray (default) and Oat milk, free, on the drinks made with milk only", () => {
+    expect(MILKS.map(m => [m.en, m.p])).toEqual([["Ray", 0], ["Oat", 0]]);
+    const withMilk = MENU.filter(hasMilk).map(m => m.en);
+    expect(withMilk).toHaveLength(14);
+    for (const en of ["Matcha Latte", "Cocoa", "Thai Tea", "Matcha Biscoff", "Cold Brew Latte"]) expect(withMilk).toContain(en);
+    for (const en of ["Clear Matcha", "Matcha Orange", "Cold Brew", "Honey Lemon", "Yame Kazane 20g"]) expect(withMilk).not.toContain(en);
   });
 });

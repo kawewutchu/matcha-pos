@@ -68,6 +68,14 @@ export const SWEET: Option[] = [
 ];
 export const DEFAULT_SWEET = 3;
 
+// Milk choice (no extra charge) for the drinks made with milk; Ray is the default.
+export const MILKS: Option[] = [{ en: "Ray", th: "นมเรย์", p: 0 }, { en: "Oat", th: "นมโอ๊ต", p: 0 }];
+const MILK_DRINKS = new Set([
+  "Matcha Latte", "Matcha Strawberry", "Mistletoe Kiss", "Osmanthus Matcha", "Matcha Coconut Foam", "Blue Matcha Cloud",
+  "Matcha Oreo", "Matcha Nutella", "Matcha Biscoff", "Cold Brew Latte", "Strawberry Milk", "Green Tea Latte", "Cocoa", "Thai Tea",
+]);
+export const hasMilk = (m: { en: string }) => MILK_DRINKS.has(m.en);
+
 // Powders: Uji is the café grade (the default, no extra charge); the rest are the premium
 // grades from the powder sheets and add to the price by drink type.
 export const POWDERS: PowderOption[] = [

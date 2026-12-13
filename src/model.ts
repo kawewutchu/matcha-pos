@@ -4,6 +4,7 @@ export type Status = "pending" | "done" | "cancelled";
 export interface Line {
   en: string; th: string; cat: string; base: number;
   sweetEn: string; sweetTh: string; upEn: string; upTh: string; upP: number; qty: number;
+  milkEn?: string; milkTh?: string;   // only on drinks made with milk (older orders have none)
 }
 
 export interface Order {
@@ -114,10 +115,10 @@ const stamp = (iso: string | null) => {
 export function csvItems(os: Order[], event: string): string {
   const rows = [["event", "queue_no", "datetime", "done_at", "wait_min", "device", "customer", "payment", "status",
     "menu_en", "menu_th", "category", "sweetness_en", "sweetness_th", "upgrade_en", "upgrade_th",
-    "base_price", "upgrade_price", "qty", "line_total"].join(",")];
+    "base_price", "upgrade_price", "qty", "line_total", "milk"].join(",")];
   for (const o of sortQueue(os)) if (o.status !== "cancelled") for (const i of o.items)
     rows.push([event, label(o), stamp(o.createdAt), stamp(o.doneAt), o.waitMin, o.device, o.name, o.pay, o.status,
-      i.en, i.th, i.cat, i.sweetEn, i.sweetTh, i.upEn, i.upTh, i.base, i.upP, i.qty, lineTotal(i)].map(cell).join(","));
+      i.en, i.th, i.cat, i.sweetEn, i.sweetTh, i.upEn, i.upTh, i.base, i.upP, i.qty, lineTotal(i), i.milkEn ?? ""].map(cell).join(","));
   return rows.join("\n");
 }
 
@@ -126,7 +127,7 @@ export function csvOrders(os: Order[], event: string): string {
     "items", "cups", "total", "counted_total"].join(",")];
   for (const o of sortQueue(os))
     rows.push([event, label(o), stamp(o.createdAt), stamp(o.doneAt), o.waitMin, o.device, o.name, o.pay, o.status,
-      o.items.map(i => `${i.qty}x ${i.en} / ${i.th} (${i.sweetEn}, ${i.upEn})`).join("; "), cups(o), o.total, o.status === "cancelled" ? 0 : o.total]
+      o.items.map(i => `${i.qty}x ${i.en} / ${i.th} (${[i.sweetEn, i.milkEn, i.upEn].filter(Boolean).join(", ")})`).join("; "), cups(o), o.total, o.status === "cancelled" ? 0 : o.total]
       .map(cell).join(","));
   return rows.join("\n");
 }
